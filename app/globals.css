@@ -1,26 +1,231 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #fdfdfc;
+  --foreground: #2d2b2a;
+  --card: #ffffff;
+  --card-foreground: #2d2b2a;
+  --primary: #8a9a86;
+  --primary-foreground: #ffffff;
+  --primary-hover: #7b8b78;
+  --muted: #f5f4f1;
+  --muted-foreground: #9a9893;
+  --border: #f0efe9;
+  --border-focus: #dddbd2;
+  --destructive: #d47777;
+  --ring: #8a9a86;
+  --accent: #8a9a86;
+  --success: #8a9a86;
+}
+
+.dark {
+  --background: #121211;
+  --foreground: #ecebe9;
+  --card: #181817;
+  --card-foreground: #ecebe9;
+  --primary: #9cb097;
+  --primary-foreground: #121211;
+  --primary-hover: #8ba085;
+  --muted: #242322;
+  --muted-foreground: #7a7873;
+  --border: #2c2b2a;
+  --border-focus: #3e3d3b;
+  --destructive: #db8a8a;
+  --ring: #9cb097;
+  --accent: #9cb097;
+  --success: #9cb097;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-hover: var(--primary-hover);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-border-focus: var(--border-focus);
+  --color-destructive: var(--destructive);
+  --color-ring: var(--ring);
+  --color-accent: var(--accent);
+  --color-success: var(--success);
+  --font-sans: var(--font-sans), system-ui, sans-serif;
+  --font-mono: var(--font-mono), monospace;
+  --animate-todo-enter: todo-enter 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  --animate-todo-exit: todo-exit 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  --animate-fade-in: fade-in 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+  --animate-shimmer: shimmer 2s infinite linear;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@keyframes todo-enter {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.97);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
   }
 }
 
+@keyframes todo-exit {
+  0% {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+    max-height: 80px;
+    margin-bottom: 0px;
+  }
+
+  40% {
+    opacity: 0;
+    transform: translateX(10px) scale(0.97);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translateX(10px) scale(0.97);
+    max-height: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+    margin-top: 0;
+    margin-bottom: 0;
+    border-width: 0;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+
 body {
-  background: var(--background);
+  background-color: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans);
+  background-image:
+    radial-gradient(circle at 15% 50%, rgba(138, 154, 134, 0.04), transparent 25%),
+    radial-gradient(circle at 85% 30%, rgba(138, 154, 134, 0.04), transparent 25%);
+  transition: background-color 0.5s ease;
+}
+
+.todo-checkbox {
+  position: relative;
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  border: 1.5px solid var(--border-focus);
+  border-radius: 50%;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  flex-shrink: 0;
+  background: var(--background);
+}
+
+.todo-checkbox:hover {
+  border-color: var(--accent);
+  background: var(--muted);
+}
+
+.todo-checkbox:checked {
+  background-color: var(--accent);
+  border-color: var(--accent);
+}
+
+.todo-checkbox:checked::after {
+  content: "";
+  position: absolute;
+  left: 6.5px;
+  top: 5px;
+  width: 5px;
+  height: 9px;
+  border: solid var(--background);
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg);
+  animation: check-draw 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes check-draw {
+  0% {
+    height: 0;
+    width: 0;
+    opacity: 0;
+  }
+
+  100% {
+    height: 9px;
+    width: 5px;
+    opacity: 1;
+  }
+}
+
+.todo-checkbox:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 4px var(--muted), 0 0 0 5px var(--ring);
+}
+
+@keyframes shimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.skeleton-shimmer {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--muted);
+}
+
+.skeleton-shimmer::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  transform: translateX(-100%);
+  background-image: linear-gradient(90deg,
+      rgba(255, 255, 255, 0) 0,
+      rgba(255, 255, 255, 0.05) 20%,
+      rgba(255, 255, 255, 0.1) 60%,
+      rgba(255, 255, 255, 0));
+  animation: shimmer 2s infinite;
+}
+
+.dark .skeleton-shimmer::after {
+  background-image: linear-gradient(90deg,
+      rgba(255, 255, 255, 0) 0,
+      rgba(255, 255, 255, 0.02) 20%,
+      rgba(255, 255, 255, 0.05) 60%,
+      rgba(255, 255, 255, 0));
+}
+
+
+::-webkit-scrollbar {
+  display: none;
+}
+
+* {
+  scrollbar-width: none;
+}
+
+* {
+  -ms-overflow-style: none;
 }
